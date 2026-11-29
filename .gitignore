@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# hotspot & network bypass scripts
+*.bat
+proxy_bypass.py
+ttl_fixer.py
+
