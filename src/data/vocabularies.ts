@@ -673,5 +673,85 @@ export const VOCABULARY_LIST: Vocabulary[] = [
       indonesian: "Tolong beritahu saya cara pergi ke stasiun.",
       english: "Please tell me how to get to the station."
     }
+  },
+  {
+    id: 42,
+    kanji: "どう",
+    kana: "どう",
+    romaji: "dou",
+    meaning: "Bagaimana",
+    englishMeaning: "How / How about",
+    acceptedAnswers: ["bagaimana", "gimana", "bagaimanakah", "how", "how about"],
+    exampleSentence: {
+      japanese: "これはどうですか？",
+      kana: "これ は どう です か？",
+      romaji: "Kore wa dou desu ka?",
+      indonesian: "Bagaimana dengan yang ini?",
+      english: "How about this one?"
+    }
+  },
+  {
+    id: 43,
+    kanji: "いつ",
+    kana: "いつ",
+    romaji: "itsu",
+    meaning: "Kapan",
+    englishMeaning: "When",
+    acceptedAnswers: ["kapan", "kapankah", "bila", "when"],
+    exampleSentence: {
+      japanese: "日本へいつ行きますか？",
+      kana: "にほん へ いつ いきます か？",
+      romaji: "Nihon e itsu ikimasu ka?",
+      indonesian: "Kapan pergi ke Jepang?",
+      english: "When are you going to Japan?"
+    }
+  },
+  {
+    id: 44,
+    kanji: "できる",
+    kana: "できる",
+    romaji: "dekiru",
+    meaning: "Bisa / Mampu",
+    englishMeaning: "Can / Able to do",
+    acceptedAnswers: ["bisa", "mampu", "dapat", "bisa/mampu", "can", "able", "able to"],
+    exampleSentence: {
+      japanese: "日本語が少しできます。",
+      kana: "にほんご が すこし できます。",
+      romaji: "Nihongo ga sukoshi dekimasu.",
+      indonesian: "Saya bisa sedikit bahasa Jepang.",
+      english: "I can speak a little Japanese."
+    }
+  },
+  {
+    id: 45,
+    kanji: "できない",
+    kana: "できない",
+    romaji: "dekinai",
+    meaning: "Tidak bisa",
+    englishMeaning: "Cannot / Unable to do",
+    acceptedAnswers: ["tidak bisa", "tak bisa", "gak bisa", "nggak bisa", "tidak mampu", "cannot", "can't", "unable"],
+    exampleSentence: {
+      japanese: "今日は行くことができません。",
+      kana: "きょう は いく こと が できません。",
+      romaji: "Kyou wa iku koto ga dekimasen.",
+      indonesian: "Hari ini tidak bisa pergi.",
+      english: "I cannot go today."
+    }
+  },
+  {
+    id: 46,
+    kanji: "行こう",
+    kana: "いこう",
+    romaji: "ikou",
+    meaning: "Ayo / Ayo pergi",
+    englishMeaning: "Let's go / Come on",
+    acceptedAnswers: ["ayo", "mari", "ayo pergi", "yuk", "let's go", "come on"],
+    exampleSentence: {
+      japanese: "一緒にご飯を食べに行こう！",
+      kana: "いっしょ に ごはん を たべ に いこう！",
+      romaji: "Issho ni gohan o tabe ni ikou!",
+      indonesian: "Ayo pergi makan bersama!",
+      english: "Let's go eat together!"
+    }
   }
 ];

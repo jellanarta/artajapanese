@@ -1,6 +1,6 @@
 # KotobaMaster (言葉マスター) - Japanese Vocabulary Trainer
 
-Aplikasi web interaktif untuk belajar dan menguji 41 kosakata esensial bahasa Jepang dengan audio pengucapan asli, sistem 5 pilihan ganda, mode isian ketik, arti bahasa Indonesia & bahasa Inggris, perhitungan Win Rate (WR), dan loop otomatis untuk mengulang soal yang salah.
+Aplikasi web interaktif untuk belajar dan menguji 46 kosakata esensial bahasa Jepang dengan audio pengucapan asli, sistem 5 pilihan ganda, mode isian ketik, arti bahasa Indonesia & bahasa Inggris, perhitungan Win Rate (WR), dan loop otomatis untuk mengulang soal yang salah.
 
 Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-deploy ke **Vercel**.
 
@@ -26,7 +26,7 @@ Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-
 
 ---
 
-## 📚 Daftar 41 Kosakata (Revisi Tulisan, Arti ID & EN)
+## 📚 Daftar 46 Kosakata (Revisi Tulisan, Arti ID & EN)
 
 | No | Romaji | Kanji / Kana | Arti Bahasa Indonesia | English Meaning |
 |---|---|---|---|---|
@@ -71,6 +71,11 @@ Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-
 | 39 | hanasu | 話す (はなす) | Berbicara | To speak / To talk |
 | 40 | au | 会う (あう) | Bertemu | To meet |
 | 41 | oshieru | 教える (おしえる) | Mengajar / Memberitahu | To teach / To tell |
+| 42 | dou | どう | Bagaimana | How / How about |
+| 43 | itsu | いつ | Kapan | When |
+| 44 | dekiru | できる | Bisa / Mampu | Can / Able to do |
+| 45 | dekinai | できない | Tidak bisa | Cannot / Unable to do |
+| 46 | ikou | 行こう (いこう) | Ayo / Ayo pergi | Let's go / Come on |
 
 ---
 
