@@ -10,6 +10,7 @@ export default function HomePage() {
   const [activeAudioId, setActiveAudioId] = useState<number | null>(null);
   const [activeSentenceAudioId, setActiveSentenceAudioId] = useState<number | null>(null);
   const [expandedVocabId, setExpandedVocabId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const filteredVocab = VOCABULARY_LIST.filter(
     (item) =>
@@ -43,8 +44,31 @@ export default function HomePage() {
     setExpandedVocabId((prev) => (prev === id ? null : id));
   };
 
+  const toggleSelect = (id: number, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectNewest = (count: number) => {
+    const newest = VOCABULARY_LIST.slice(-count).map((v) => v.id);
+    setSelectedIds(newest);
+  };
+
+  const handleSelectAll = () => {
+    setSelectedIds(filteredVocab.map((v) => v.id));
+  };
+
+  const handleClearSelection = () => {
+    setSelectedIds([]);
+  };
+
+  const practiceCustomUrl =
+    selectedIds.length > 0 ? `/practice?ids=${selectedIds.join(",")}` : "/practice";
+
   return (
-    <div className="py-6 sm:py-12 px-3.5 sm:px-6 max-w-5xl mx-auto space-y-8 sm:space-y-12">
+    <div className="py-6 sm:py-12 px-3.5 sm:px-6 max-w-5xl mx-auto space-y-8 sm:space-y-12 pb-24">
       {/* Hero Section */}
       <section className="text-center space-y-4 sm:space-y-6 pt-2 sm:pt-4">
         {/* Japanese Stamp / Badge */}
@@ -60,7 +84,7 @@ export default function HomePage() {
             <span className="text-[#c53d34]">Bahasa Jepang</span>
           </h1>
           <p className="text-xs sm:text-base text-[#665a50] max-w-xl mx-auto leading-relaxed">
-            Latihan {VOCABULARY_LIST.length} kosakata esensial dengan audio pengucapan asli, 5 pilihan ganda, arti ID & EN, kalkulasi Win Rate, dan evaluasi otomatis soal salah.
+            Latihan {VOCABULARY_LIST.length} kosakata esensial dengan audio pengucapan asli, pilihan ganda & isian ketik, arti ID & EN, serta fitur memilih kata baru yang ingin diuji.
           </p>
         </div>
 
@@ -70,14 +94,14 @@ export default function HomePage() {
             href="/practice"
             className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#c53d34] text-white font-semibold text-sm sm:text-base shadow-md hover:bg-[#b0342b] active:scale-98 transition-all flex items-center justify-center gap-2 group"
           >
-            <span>Mulai Tes Kosakata</span>
+            <span>Mulai Tes Semua Kosakata ({VOCABULARY_LIST.length})</span>
             <span className="group-hover:translate-x-1 transition-transform">→</span>
           </Link>
           <a
             href="#vocab-list"
             className="w-full sm:w-auto px-5 py-3 sm:py-3.5 rounded-xl bg-[#ffffff] border border-[#e2d8c7] text-[#554b42] font-semibold text-sm sm:text-base hover:bg-[#f5ede0] active:scale-98 transition-colors text-center"
           >
-            Lihat {VOCABULARY_LIST.length} Kosakata
+            Pilih Kata untuk Dites ✍️
           </a>
         </div>
       </section>
@@ -86,37 +110,37 @@ export default function HomePage() {
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div className="p-3.5 sm:p-5 rounded-2xl bg-white border border-[#e8dfcf] shadow-sm space-y-1 sm:space-y-2">
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#faeae8] text-[#c53d34] flex items-center justify-center text-base sm:text-xl font-bold">
-            🔊
-          </div>
-          <h3 className="font-bold text-xs sm:text-base text-[#2b2520] leading-snug">
-            Audio Asli
-          </h3>
-          <p className="text-[11px] sm:text-xs text-[#70645a] leading-relaxed line-clamp-3 sm:line-clamp-none">
-            Didukung Web Speech API bersuara Jepang natural langsung di browser.
-          </p>
-        </div>
-
-        <div className="p-3.5 sm:p-5 rounded-2xl bg-white border border-[#e8dfcf] shadow-sm space-y-1 sm:space-y-2">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#faeae8] text-[#c53d34] flex items-center justify-center text-base sm:text-xl font-bold">
             🎯
           </div>
           <h3 className="font-bold text-xs sm:text-base text-[#2b2520] leading-snug">
-            5 Pilihan Ganda
+            Pilih Kata Ujian
           </h3>
           <p className="text-[11px] sm:text-xs text-[#70645a] leading-relaxed line-clamp-3 sm:line-clamp-none">
-            Tebak arti bahasa Indonesia dari 5 opsi acak untuk melatih ingatan.
+            Bisa pilih kata tertentu atau 5 kata terbaru untuk fokus latihan kata baru.
           </p>
         </div>
 
         <div className="p-3.5 sm:p-5 rounded-2xl bg-white border border-[#e8dfcf] shadow-sm space-y-1 sm:space-y-2">
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#faeae8] text-[#c53d34] flex items-center justify-center text-base sm:text-xl font-bold">
-            📊
+            🚀
           </div>
           <h3 className="font-bold text-xs sm:text-base text-[#2b2520] leading-snug">
-            Skor Win Rate
+            Layar Siap Latihan
           </h3>
           <p className="text-[11px] sm:text-xs text-[#70645a] leading-relaxed line-clamp-3 sm:line-clamp-none">
-            Akurasi WR % putaran awal untuk mengevaluasi pemahaman kata.
+            Ada tombol mulai di awal agar kamu bisa siap-siap sebelum stopwatch berjalan.
+          </p>
+        </div>
+
+        <div className="p-3.5 sm:p-5 rounded-2xl bg-white border border-[#e8dfcf] shadow-sm space-y-1 sm:space-y-2">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#faeae8] text-[#c53d34] flex items-center justify-center text-base sm:text-xl font-bold">
+            🔊
+          </div>
+          <h3 className="font-bold text-xs sm:text-base text-[#2b2520] leading-snug">
+            Audio Asli Jepang
+          </h3>
+          <p className="text-[11px] sm:text-xs text-[#70645a] leading-relaxed line-clamp-3 sm:line-clamp-none">
+            Audio pengucapan kata dan contoh kalimat lengkap cara baca hiragana & romaji.
           </p>
         </div>
 
@@ -134,24 +158,29 @@ export default function HomePage() {
       </section>
 
       {/* Vocabulary List Section */}
-      <section id="vocab-list" className="space-y-4 sm:space-y-6 pt-2">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-[#e2d8c7] pb-4">
+      <section id="vocab-list" className="space-y-4 sm:space-y-6 pt-2 scroll-mt-20">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#e2d8c7] pb-4">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-lg sm:text-2xl font-bold text-[#2b2520]">
                 Daftar Kosakata
               </h2>
               <span className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-[#f0e6d2] text-[#6d5b4d]">
                 {filteredVocab.length} Kata
               </span>
+              {selectedIds.length > 0 && (
+                <span className="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#faeae8] text-[#c53d34] border border-[#eed0ce] animate-fade-in">
+                  ✓ {selectedIds.length} Terpilih
+                </span>
+              )}
             </div>
             <p className="text-[11px] sm:text-sm text-[#75685d] mt-0.5">
-              Klik ikon speaker untuk mendengarkan pengucapan kata.
+              Centang kotak pada kata yang ingin kamu uji, atau gunakan tombol cepat di bawah.
             </p>
           </div>
 
           {/* Search Bar */}
-          <div className="w-full sm:w-64">
+          <div className="w-full md:w-64">
             <input
               type="text"
               placeholder="Cari kanji, romaji, arti..."
@@ -162,20 +191,87 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Quick Selection Toolbar */}
+        <div className="p-3 sm:p-4 rounded-2xl bg-white border border-[#e8dfcf] shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs font-semibold text-[#554b42] mr-1">Pilih Cepat:</span>
+            <button
+              type="button"
+              onClick={() => handleSelectNewest(5)}
+              className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#faf6ee] text-[#7d4838] border border-[#dfd4be] hover:bg-[#c53d34] hover:text-white hover:border-[#c53d34] transition-all active:scale-95"
+            >
+              ⭐ 5 Kata Terbaru
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectNewest(10)}
+              className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#faf6ee] text-[#7d4838] border border-[#dfd4be] hover:bg-[#c53d34] hover:text-white hover:border-[#c53d34] transition-all active:scale-95"
+            >
+              ⭐ 10 Kata Terbaru
+            </button>
+            <button
+              type="button"
+              onClick={handleSelectAll}
+              className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#faf6ee] text-[#554b42] border border-[#dfd4be] hover:bg-[#eae0ce] transition-all active:scale-95"
+            >
+              Pilih Semua ({filteredVocab.length})
+            </button>
+            {selectedIds.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearSelection}
+                className="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#fde8e8] text-[#c53d34] hover:bg-[#fbd0d0] transition-all active:scale-95"
+              >
+                ✕ Batal Pilih
+              </button>
+            )}
+          </div>
+
+          {selectedIds.length > 0 && (
+            <Link
+              href={practiceCustomUrl}
+              className="px-4 py-2 rounded-xl bg-[#c53d34] text-white font-bold text-xs sm:text-sm hover:bg-[#b0342b] active:scale-95 transition-all shadow flex items-center justify-center gap-1.5 flex-shrink-0"
+            >
+              <span>Tes {selectedIds.length} Kata Terpilih</span>
+              <span>→</span>
+            </Link>
+          )}
+        </div>
+
         {/* Grid of Vocabulary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5">
           {filteredVocab.map((item) => {
             const isExpanded = expandedVocabId === item.id;
+            const isSelected = selectedIds.includes(item.id);
+
             return (
               <div
                 key={item.id}
-                className={`p-3.5 sm:p-4 rounded-xl bg-white border shadow-sm transition-all group ${
-                  isExpanded
-                    ? "border-[#c53d34] ring-1 ring-[#c53d34]/20 shadow-md"
-                    : "border-[#e8ded0] hover:border-[#c53d34]/40 hover:shadow-md"
+                className={`p-3.5 sm:p-4 rounded-xl border shadow-sm transition-all group relative ${
+                  isSelected
+                    ? "bg-[#fffafa] border-[#c53d34] ring-2 ring-[#c53d34]/20 shadow-md"
+                    : isExpanded
+                    ? "bg-white border-[#c53d34] ring-1 ring-[#c53d34]/20 shadow-md"
+                    : "bg-white border-[#e8ded0] hover:border-[#c53d34]/40 hover:shadow-md"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
+                {/* Header row: Checkbox for selection + word info */}
+                <div className="flex items-start justify-between gap-2">
+                  {/* Select Checkbox Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => toggleSelect(item.id, e)}
+                    title={isSelected ? "Batalkan pilihan kata ini" : "Pilih kata ini untuk diuji"}
+                    aria-label={`Pilih kata ${item.romaji}`}
+                    className={`mt-0.5 w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold transition-all flex-shrink-0 active:scale-90 ${
+                      isSelected
+                        ? "bg-[#c53d34] text-white shadow-xs"
+                        : "bg-[#faf6ee] text-transparent border border-[#d8cdb9] hover:border-[#c53d34] hover:text-[#c53d34]/40"
+                    }`}
+                  >
+                    ✓
+                  </button>
+
                   <div
                     className="space-y-0.5 sm:space-y-1 min-w-0 cursor-pointer flex-1"
                     onClick={() => toggleExpand(item.id)}
@@ -186,6 +282,9 @@ export default function HomePage() {
                       </span>
                       <span className="text-[11px] sm:text-xs text-[#8c7b6e]">
                         ({item.kana})
+                      </span>
+                      <span className="text-[10px] text-[#a59587] font-mono ml-auto">
+                        #{item.id}
                       </span>
                     </div>
                     <div className="text-[11px] sm:text-xs font-mono font-medium text-[#c53d34] truncate">
@@ -303,6 +402,42 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {/* Floating Action Bar when words are selected */}
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-4 sm:bottom-6 left-0 right-0 z-40 px-3.5 sm:px-6 pointer-events-none">
+          <div className="max-w-xl mx-auto bg-[#2b2520] text-white p-3 sm:p-4 rounded-2xl shadow-2xl border border-[#443a33] flex items-center justify-between gap-3 pointer-events-auto animate-bounce-subtle">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#66bb6a] animate-pulse"></span>
+                <span className="font-bold text-xs sm:text-sm text-white">
+                  {selectedIds.length} Kosakata Terpilih
+                </span>
+              </div>
+              <p className="text-[10px] sm:text-xs text-[#b8a99c] truncate">
+                Siap untuk diuji dalam latihan khusus
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={handleClearSelection}
+                className="px-3 py-2 rounded-xl text-xs text-[#cfc2b4] hover:text-white hover:bg-white/10 transition-colors"
+              >
+                Batal
+              </button>
+              <Link
+                href={practiceCustomUrl}
+                className="px-4 py-2.5 rounded-xl bg-[#c53d34] text-white font-bold text-xs sm:text-sm hover:bg-[#b0342b] active:scale-95 transition-all shadow-md flex items-center gap-1.5"
+              >
+                <span>Mulai Tes ({selectedIds.length})</span>
+                <span>→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

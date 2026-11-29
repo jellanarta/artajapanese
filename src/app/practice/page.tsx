@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { VOCABULARY_LIST, Vocabulary } from "@/data/vocabularies";
 import { playVocabAudio, playSentenceAudio } from "@/utils/audio";
 
@@ -20,9 +21,29 @@ const shuffleArray = <T,>(array: T[]): T[] => {
   return arr;
 };
 
-export default function PracticePage() {
-  // Test queue and state (Initialized with VOCABULARY_LIST, shuffled on client mount)
-  const [queue, setQueue] = useState<Vocabulary[]>(VOCABULARY_LIST);
+function PracticeContent() {
+  const searchParams = useSearchParams();
+  const idsParam = searchParams.get("ids");
+
+  // Determine active pool based on URL search params
+  const activePool: Vocabulary[] = useMemo(() => {
+    if (!idsParam) return VOCABULARY_LIST;
+    const ids = idsParam
+      .split(",")
+      .map((id) => parseInt(id.trim(), 10))
+      .filter((n) => !isNaN(n));
+
+    const filtered = VOCABULARY_LIST.filter((v) => ids.includes(v.id));
+    return filtered.length > 0 ? filtered : VOCABULARY_LIST;
+  }, [idsParam]);
+
+  const isCustomSelection = activePool.length !== VOCABULARY_LIST.length;
+
+  // Has started state: false = preparation / ready screen with start button
+  const [hasStarted, setHasStarted] = useState(false);
+
+  // Test queue and state
+  const [queue, setQueue] = useState<Vocabulary[]>(activePool);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // Guard to ensure audio only plays once per unique question
@@ -30,7 +51,7 @@ export default function PracticePage() {
 
   // Scoring & tracking
   const [isRetestMode, setIsRetestMode] = useState(false);
-  const [initialRunTotal, setInitialRunTotal] = useState(VOCABULARY_LIST.length);
+  const [initialRunTotal, setInitialRunTotal] = useState(activePool.length);
   const [firstAttemptCorrect, setFirstAttemptCorrect] = useState(0);
   const [wrongVocabs, setWrongVocabs] = useState<Vocabulary[]>([]);
   const [retestWrongVocabs, setRetestWrongVocabs] = useState<Vocabulary[]>([]);
@@ -65,9 +86,9 @@ export default function PracticePage() {
   // Completion state
   const [isFinished, setIsFinished] = useState(false);
 
-  // Initialize Quiz (for restarting or retest)
+  // Initialize Quiz (for starting or retest)
   const startQuiz = useCallback((items?: Vocabulary[], retest: boolean = false) => {
-    const listToUse = items && items.length > 0 ? items : VOCABULARY_LIST;
+    const listToUse = items && items.length > 0 ? items : activePool;
     const shuffled = shuffleArray(listToUse);
 
     lastPlayedVocabIdRef.current = null;
@@ -92,17 +113,20 @@ export default function PracticePage() {
     } else {
       setRetestWrongVocabs([]);
     }
-  }, []);
+  }, [activePool]);
 
+  // When activePool changes (e.g. navigation), reset to preparation screen
   useEffect(() => {
-    startQuiz();
-  }, [startQuiz]);
+    setHasStarted(false);
+    setQueue(activePool);
+    setInitialRunTotal(activePool.length);
+  }, [activePool]);
 
   const currentVocab: Vocabulary | undefined = queue[currentIndex];
 
-  // Generate 5 options whenever currentVocab changes
+  // Generate 5 options whenever currentVocab changes and quiz has started
   useEffect(() => {
-    if (!currentVocab) return;
+    if (!hasStarted || !currentVocab) return;
 
     // Pick 4 wrong options from VOCABULARY_LIST
     const otherVocabs = VOCABULARY_LIST.filter((v) => v.id !== currentVocab.id);
@@ -123,11 +147,11 @@ export default function PracticePage() {
       lastPlayedVocabIdRef.current = currentVocab.id;
       playAudio(currentVocab);
     }
-  }, [currentIndex, currentVocab, autoPlay]);
+  }, [hasStarted, currentIndex, currentVocab, autoPlay]);
 
   // Live thinking stopwatch interval
   useEffect(() => {
-    if (isAnswered || isFinished || !currentVocab) return;
+    if (!hasStarted || isAnswered || isFinished || !currentVocab) return;
 
     const start = Date.now();
     setQuestionStartTime(start);
@@ -139,7 +163,7 @@ export default function PracticePage() {
     }, 100);
 
     return () => clearInterval(interval);
-  }, [currentIndex, currentVocab, isAnswered, isFinished]);
+  }, [hasStarted, currentIndex, currentVocab, isAnswered, isFinished]);
 
   const playAudio = (vocab?: Vocabulary) => {
     const target = vocab || currentVocab;
@@ -161,6 +185,11 @@ export default function PracticePage() {
     }, 3000);
   };
 
+  const handleStartPractice = () => {
+    startQuiz(activePool, false);
+    setHasStarted(true);
+  };
+
   const handleSelectOption = (index: number) => {
     if (isAnswered || !currentVocab) return;
 
@@ -176,18 +205,12 @@ export default function PracticePage() {
 
       if (isCorrect) {
         setFirstAttemptCorrect((prev) => prev + 1);
-
-        // Speed Factor Formula:
-        // <= 3.0s: 1.0 (100% full points - Reflex)
-        // <= 6.0s: 0.85 (85% points - Good)
-        // > 6.0s: 0.65 (65% points - Slow/Hesitant)
         const points = duration <= 3.0 ? 1.0 : duration <= 6.0 ? 0.85 : 0.65;
         setSpeedPointsTotal((prev) => prev + points);
       } else {
         setWrongVocabs((prev) => [...prev, currentVocab]);
       }
     } else {
-      // In Retest Mode
       if (!isCorrect) {
         setRetestWrongVocabs((prev) => [...prev, currentVocab]);
       }
@@ -196,13 +219,13 @@ export default function PracticePage() {
 
   // Auto focus input when switching to text input or moving to next question
   useEffect(() => {
-    if (quizMode === "text_input" && !isAnswered && !isFinished) {
+    if (hasStarted && quizMode === "text_input" && !isAnswered && !isFinished) {
       const timer = setTimeout(() => {
         inputRef.current?.focus();
       }, 60);
       return () => clearTimeout(timer);
     }
-  }, [currentIndex, quizMode, isAnswered, isFinished]);
+  }, [hasStarted, currentIndex, quizMode, isAnswered, isFinished]);
 
   const handleSubmitInput = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -215,7 +238,6 @@ export default function PracticePage() {
     setAnswerDuration(duration);
     setIsAnswered(true);
 
-    // Normalize accepted answers
     const validAnswers = (currentVocab.acceptedAnswers || []).map((a) => a.trim().toLowerCase());
     const isMatch = validAnswers.includes(trimmed) || currentVocab.meaning.trim().toLowerCase() === trimmed;
 
@@ -270,7 +292,7 @@ export default function PracticePage() {
     return Math.round((firstAttemptCorrect / initialRunTotal) * 100);
   }, [firstAttemptCorrect, initialRunTotal]);
 
-  // Speed-Adjusted WR (Combines accuracy & answer speed)
+  // Speed-Adjusted WR
   const speedAdjustedWR = useMemo(() => {
     if (initialRunTotal === 0) return 0;
     return Math.round((speedPointsTotal / initialRunTotal) * 100);
@@ -336,23 +358,229 @@ export default function PracticePage() {
     startQuiz(listToReview, true);
   };
 
+  // =========================================================================
+  // SCREEN 1: PREPARATION / READY SCREEN (BEFORE PRACTICE STARTS)
+  // =========================================================================
+  if (!hasStarted) {
+    return (
+      <div className="py-6 sm:py-10 px-3.5 sm:px-6 max-w-2xl mx-auto space-y-5 sm:space-y-6">
+        {/* Top Breadcrumb */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#6d5e53] hover:text-[#c53d34] transition-colors"
+          >
+            <span>←</span>
+            <span>Kembali ke Beranda</span>
+          </Link>
+          <span className="text-[11px] sm:text-xs font-mono font-medium px-2.5 py-1 rounded-full bg-[#f4ece0] text-[#78695d] border border-[#dfd3be]">
+            {activePool.length} Kosakata Siap
+          </span>
+        </div>
+
+        {/* Main Ready Card */}
+        <div className="p-5 sm:p-8 rounded-3xl bg-white border border-[#e8dfcf] shadow-sm text-center space-y-6">
+          {/* Badge & Title */}
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fcf5e8] border border-[#e4d6bf] text-[#7d4838] text-xs font-semibold">
+              <span>{isCustomSelection ? "🎯 Mode Pilihan Khusus" : "📚 Mode Lengkap"}</span>
+              <span>•</span>
+              <span>{activePool.length} Kata</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#2b2520] tracking-tight">
+              Siap Latihan Kosakata?
+            </h1>
+            <p className="text-xs sm:text-sm text-[#6d6054] max-w-md mx-auto leading-relaxed">
+              {isCustomSelection
+                ? `Kamu akan menguji ${activePool.length} kosakata pilihan yang kamu tentukan. Persiapkan diri sebelum stopwatch berjalan!`
+                : `Kamu akan menguji ${activePool.length} kosakata bahasa Jepang. Pilih mode soal dan atur setelan di bawah saat siap.`}
+            </p>
+          </div>
+
+          {/* Quick Settings before Starting */}
+          <div className="p-4 rounded-2xl bg-[#fbf9f5] border border-[#ebdcc9] text-left space-y-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#7a6a5d] border-b border-[#ebdcc9] pb-2 flex items-center justify-between">
+              <span>⚙️ Setelan Latihan</span>
+              <span className="text-[10px] text-[#9c8e82] font-normal normal-case">
+                Bisa diubah kapan saja
+              </span>
+            </h3>
+
+            {/* Mode Switcher */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#3d332a] block">
+                Mode Ujian:
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setQuizMode("multiple_choice")}
+                  className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                    quizMode === "multiple_choice"
+                      ? "bg-white border-[#c53d34] text-[#c53d34] shadow-sm ring-1 ring-[#c53d34]/20"
+                      : "bg-[#faf6ee] border-[#dfd4be] text-[#6d6054] hover:bg-white"
+                  }`}
+                >
+                  <span>🎯</span>
+                  <span>Pilihan Ganda</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuizMode("text_input")}
+                  className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                    quizMode === "text_input"
+                      ? "bg-white border-[#c53d34] text-[#c53d34] shadow-sm ring-1 ring-[#c53d34]/20"
+                      : "bg-[#faf6ee] border-[#dfd4be] text-[#6d6054] hover:bg-white"
+                  }`}
+                >
+                  <span>✍️</span>
+                  <span>Isian / Ketik</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Display & Audio Toggles */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              {/* Romaji Toggle */}
+              <button
+                type="button"
+                onClick={() => setShowRomaji(!showRomaji)}
+                className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between transition-all ${
+                  showRomaji
+                    ? "bg-white border-[#c53d34]/40 text-[#2b2520]"
+                    : "bg-[#f5eee3] border-[#e0d4c0] text-[#8c7f73]"
+                }`}
+              >
+                <span>Tulisan Abjad:</span>
+                <span className={`font-bold ${showRomaji ? "text-[#c53d34]" : "text-[#7a6d61]"}`}>
+                  {showRomaji ? "ON" : "OFF"}
+                </span>
+              </button>
+
+              {/* Auto Audio Toggle */}
+              <button
+                type="button"
+                onClick={() => setAutoPlay(!autoPlay)}
+                className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between transition-all ${
+                  autoPlay
+                    ? "bg-white border-[#c53d34]/40 text-[#2b2520]"
+                    : "bg-[#f5eee3] border-[#e0d4c0] text-[#8c7f73]"
+                }`}
+              >
+                <span>Auto Audio:</span>
+                <span className={`font-bold ${autoPlay ? "text-[#c53d34]" : "text-[#7a6d61]"}`}>
+                  {autoPlay ? "ON" : "OFF"}
+                </span>
+              </button>
+
+              {/* Audio Speed */}
+              <button
+                type="button"
+                onClick={() => setAudioSpeed(audioSpeed === 0.9 ? 0.75 : 0.9)}
+                className="p-2.5 rounded-xl border border-[#dfd4be] bg-white text-[#2b2520] text-xs font-medium flex items-center justify-between hover:bg-[#faf6ee] transition-all"
+              >
+                <span>Kecepatan Suara:</span>
+                <span className="font-bold text-[#c53d34]">
+                  {audioSpeed === 0.9 ? "1.0x" : "0.75x"}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Vocabulary Preview Cards (Previewing words to test) */}
+          <div className="text-left space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#44382e] flex items-center gap-1.5">
+                <span>📋</span>
+                <span>Kosakata yang Akan Diuji ({activePool.length} kata):</span>
+              </span>
+              <span className="text-[11px] text-[#948477]">
+                Intip sekilas sebelum mulai
+              </span>
+            </div>
+
+            <div className="max-h-48 sm:max-h-56 overflow-y-auto pr-1 space-y-1.5 rounded-xl border border-[#ebdcc9] p-2 bg-[#faf7f0]">
+              {activePool.map((v) => (
+                <div
+                  key={v.id}
+                  className="px-3 py-2 rounded-lg bg-white border border-[#e8ded0] flex items-center justify-between gap-2 shadow-2xs hover:border-[#c53d34]/40 transition-colors"
+                >
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <span className="font-japanese font-bold text-sm sm:text-base text-[#2b2520]">
+                      {v.kanji}
+                    </span>
+                    <span className="text-[11px] text-[#827265]">
+                      ({v.kana})
+                    </span>
+                    {showRomaji && (
+                      <span className="text-[11px] font-mono font-medium text-[#c53d34]">
+                        {v.romaji}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs font-semibold text-[#544a41] truncate text-right">
+                    {v.meaning}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Big Start Button */}
+          <div className="pt-2 space-y-2.5">
+            <button
+              type="button"
+              onClick={handleStartPractice}
+              className="w-full py-4 px-8 rounded-2xl bg-[#c53d34] text-white font-extrabold text-base sm:text-lg shadow-lg hover:bg-[#b0342b] active:scale-[0.98] transition-all flex items-center justify-center gap-2 group cursor-pointer"
+            >
+              <span>Mulai Latihan Sekarang</span>
+              <span className="group-hover:translate-x-1.5 transition-transform text-xl">🚀</span>
+            </button>
+
+            {isCustomSelection && (
+              <Link
+                href="/practice"
+                className="inline-block text-xs text-[#7d6f63] hover:text-[#c53d34] underline transition-colors"
+              >
+                Ganti ke Semua Kosakata ({VOCABULARY_LIST.length} Kata)
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // SCREEN 2: ACTIVE PRACTICE QUIZ (AFTER START BUTTON IS CLICKED)
+  // =========================================================================
   return (
     <div className="py-4 sm:py-8 px-3.5 sm:px-6 max-w-2xl mx-auto space-y-4 sm:space-y-6">
       {/* Top Header / Mode Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-[#e8dfcf] shadow-sm">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={() => setHasStarted(false)}
             className="w-8 h-8 rounded-lg bg-[#f4ede2] text-[#6b5f54] flex items-center justify-center hover:bg-[#e8ded0] active:scale-95 transition-all flex-shrink-0"
-            title="Kembali ke Beranda"
+            title="Keluar / Jeda ke Layar Persiapan"
           >
             ←
-          </Link>
+          </button>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="font-bold text-[#2b2520] text-xs sm:text-base truncate">
-                {isRetestMode ? "Sesi Ulang (Remedial)" : "Tes Kosakata"}
+                {isRetestMode
+                  ? "Sesi Ulang (Remedial)"
+                  : isCustomSelection
+                  ? "Tes Kata Pilihan"
+                  : "Tes Kosakata"}
               </span>
+              {isCustomSelection && !isRetestMode && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#fcf0db] text-[#8a5316] font-semibold border border-[#eedab8]">
+                  Khusus
+                </span>
+              )}
               {isRetestMode && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#faeae8] text-[#c53d34] font-semibold border border-[#eed0ce]">
                   Fokus Salah
@@ -362,7 +590,7 @@ export default function PracticePage() {
             <p className="text-[11px] text-[#7e7166] truncate">
               {isRetestMode
                 ? `${queue.length} kata yang perlu diulang`
-                : `Total ${initialRunTotal} kosakata • Uji Kecepatan & Akurasi`}
+                : `${initialRunTotal} kosakata • Uji Kecepatan & Akurasi`}
             </p>
           </div>
         </div>
@@ -380,7 +608,7 @@ export default function PracticePage() {
             }`}
             title={showRomaji ? "Sembunyikan tulisan abjad/romaji" : "Tampilkan tulisan abjad/romaji"}
           >
-            <span>Abjad (Romaji):</span>
+            <span>Abjad:</span>
             <span className={showRomaji ? "text-[#c53d34] font-bold" : "text-[#786c62] font-semibold"}>
               {showRomaji ? "ON" : "OFF"}
             </span>
@@ -395,7 +623,7 @@ export default function PracticePage() {
                 : "bg-white border-[#e0d6c4] text-[#a09488]"
             }`}
           >
-            <span>Auto Audio:</span>
+            <span>Auto:</span>
             <span className={autoPlay ? "text-[#c53d34] font-bold" : ""}>
               {autoPlay ? "ON" : "OFF"}
             </span>
@@ -481,7 +709,7 @@ export default function PracticePage() {
             </div>
           </div>
 
-          {/* Question Card (Compact & Fitted for Mobile Screens) */}
+          {/* Question Card */}
           <div className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl bg-white border border-[#e8dfcf] shadow-sm text-center space-y-3 sm:space-y-5 relative overflow-hidden">
             {/* Top Bar inside Card: ID badge & Thinking Stopwatch */}
             <div className="flex items-center justify-between">
@@ -589,13 +817,10 @@ export default function PracticePage() {
 
                 if (isAnswered) {
                   if (opt.isCorrect) {
-                    // Correct answer is always green
                     btnStyle = "bg-[#e8f5e9] border-[#66bb6a] text-[#1b5e20] font-bold shadow-sm";
                   } else if (isSelected && !opt.isCorrect) {
-                    // Chosen wrong answer is red
                     btnStyle = "bg-[#ffebee] border-[#ef5350] text-[#c62828] font-bold";
                   } else {
-                    // Other unselected options dimmed
                     btnStyle = "bg-[#faf8f4] border-[#e8ded0] text-[#9c8e82] opacity-50";
                   }
                 }
@@ -706,7 +931,6 @@ export default function PracticePage() {
                     <span className="text-[#786c62] italic ml-1">({currentVocab.englishMeaning})</span>
                   </div>
 
-                  {/* Show all accepted answers */}
                   {currentVocab.acceptedAnswers.length > 1 && (
                     <div className="text-[11px] text-[#5e5145] pt-1 border-t border-black/5">
                       <span className="text-[#7a6d61]">Variasi jawaban yang diterima: </span>
@@ -781,23 +1005,16 @@ export default function PracticePage() {
                   </div>
 
                   <div className="space-y-1">
-                    {/* Tulisan Jepang (Kanji & Kana) */}
                     <div className="font-japanese text-sm sm:text-base font-bold text-[#2b2520] tracking-wide">
                       {currentVocab.exampleSentence.japanese}
                     </div>
-
-                    {/* Cara Baca Hiragana / Kana */}
                     <div className="text-[11px] sm:text-xs text-[#736557]">
                       <span className="font-medium text-[#948171]">Cara baca: </span>
                       {currentVocab.exampleSentence.kana}
                     </div>
-
-                    {/* Romaji */}
                     <div className="text-[11px] sm:text-xs font-mono font-medium text-[#c53d34]">
                       {currentVocab.exampleSentence.romaji}
                     </div>
-
-                    {/* Arti Bahasa Indonesia & Inggris */}
                     <div className="text-xs text-[#3d332a] font-medium pt-1 border-t border-[#ede3d4] flex items-start gap-1">
                       <span className="text-[#948171]">Arti:</span>
                       <span>&ldquo;{currentVocab.exampleSentence.indonesian}&rdquo;</span>
@@ -815,7 +1032,7 @@ export default function PracticePage() {
               <button
                 type="button"
                 onClick={handleNextQuestion}
-                className="w-full py-3.5 rounded-xl bg-[#c53d34] text-white font-semibold text-sm sm:text-base shadow hover:bg-[#b0342b] active:scale-98 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl bg-[#c53d34] text-white font-semibold text-sm sm:text-base shadow hover:bg-[#b0342b] active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>
                   {currentIndex + 1 < queue.length ? "Lanjut ke Soal Berikutnya" : "Lihat Hasil Akhir"}
@@ -828,7 +1045,6 @@ export default function PracticePage() {
       ) : isFinished ? (
         /* Completion / Results Screen */
         <div className="p-5 sm:p-8 rounded-3xl bg-white border border-[#e8dfcf] shadow-sm text-center space-y-6">
-          {/* Header Title */}
           <div className="space-y-2">
             <div className="text-4xl sm:text-5xl">🎌</div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#2b2520]">
@@ -836,6 +1052,8 @@ export default function PracticePage() {
                 ? retestWrongVocabs.length === 0
                   ? "Selamat! Remedial Tuntas Sempurna!"
                   : "Sesi Remedial Selesai!"
+                : isCustomSelection
+                ? `Latihan ${activePool.length} Kata Pilihan Selesai!`
                 : "Tes Kosakata Selesai!"}
             </h2>
             <p className="text-xs sm:text-sm text-[#73665c] max-w-sm mx-auto leading-relaxed">
@@ -872,9 +1090,8 @@ export default function PracticePage() {
             </div>
           )}
 
-          {/* 4 Performance Metric Cards (Responsive Grid) */}
+          {/* 4 Performance Metric Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-xl mx-auto">
-            {/* 1. Base Accuracy WR */}
             <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-[#faf6ee] border border-[#ebdcc9]">
               <span className="text-[10px] sm:text-xs text-[#7d6f63] font-medium block">
                 Akurasi (Base WR)
@@ -887,7 +1104,6 @@ export default function PracticePage() {
               </span>
             </div>
 
-            {/* 2. Speed-Adjusted WR */}
             <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-[#fff8e1] border border-[#ffe082]">
               <span className="text-[10px] sm:text-xs text-[#b78103] font-medium block">
                 Speed-Adjusted WR
@@ -900,7 +1116,6 @@ export default function PracticePage() {
               </span>
             </div>
 
-            {/* 3. Avg Thinking Time */}
             <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-[#eef7f0] border border-[#d2edd6]">
               <span className="text-[10px] sm:text-xs text-[#3b7e4f] font-medium block">
                 Rata-rata Berpikir
@@ -913,7 +1128,6 @@ export default function PracticePage() {
               </span>
             </div>
 
-            {/* 4. Incorrect Words Count */}
             <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-[#faeae8] border border-[#f5cfca]">
               <span className="text-[10px] sm:text-xs text-[#b83b32] font-medium block">
                 Perlu Diulang
@@ -967,7 +1181,7 @@ export default function PracticePage() {
                       <button
                         type="button"
                         onClick={() => playAudio(item)}
-                        className="w-8 h-8 rounded-full bg-[#f4ebd9] text-[#784637] hover:bg-[#c53d34] hover:text-white active:scale-90 transition-all flex items-center justify-center"
+                        className="w-8 h-8 rounded-full bg-[#f4ebd9] text-[#784637] hover:bg-[#c53d34] hover:text-white active:scale-90 transition-all flex items-center justify-center cursor-pointer"
                         title="Dengarkan Kata"
                         aria-label={`Dengarkan pengucapan kata ${item.romaji}`}
                       >
@@ -977,7 +1191,7 @@ export default function PracticePage() {
                         <button
                           type="button"
                           onClick={() => playSentence(item)}
-                          className="px-2 h-8 rounded-full bg-[#f4ebd9] text-[#784637] hover:bg-[#c53d34] hover:text-white active:scale-90 transition-all flex items-center gap-1 text-[10px] font-semibold"
+                          className="px-2 h-8 rounded-full bg-[#f4ebd9] text-[#784637] hover:bg-[#c53d34] hover:text-white active:scale-90 transition-all flex items-center gap-1 text-[10px] font-semibold cursor-pointer"
                           title="Dengarkan Contoh Kalimat"
                           aria-label={`Dengarkan contoh kalimat ${item.romaji}`}
                         >
@@ -992,13 +1206,13 @@ export default function PracticePage() {
             </div>
           )}
 
-          {/* Action Buttons (Stacked on Mobile) */}
+          {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
             {(isRetestMode ? retestWrongVocabs : wrongVocabs).length > 0 ? (
               <button
                 type="button"
                 onClick={handleStartRetest}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#c53d34] text-white font-semibold text-sm sm:text-base shadow hover:bg-[#b0342b] active:scale-98 transition-all"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#c53d34] text-white font-semibold text-sm sm:text-base shadow hover:bg-[#b0342b] active:scale-98 transition-all cursor-pointer"
               >
                 Uji Ulang Soal yang Salah (
                 {(isRetestMode ? retestWrongVocabs : wrongVocabs).length} Kata)
@@ -1007,15 +1221,15 @@ export default function PracticePage() {
 
             <button
               type="button"
-              onClick={() => startQuiz()}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white border border-[#d8cdb9] text-[#554b42] font-semibold text-xs sm:text-sm hover:bg-[#f5ede0] active:scale-98 transition-colors"
+              onClick={() => handleStartPractice()}
+              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white border border-[#d8cdb9] text-[#554b42] font-semibold text-xs sm:text-sm hover:bg-[#f5ede0] active:scale-98 transition-colors cursor-pointer"
             >
-              Ulangi Semua ({VOCABULARY_LIST.length} Kata)
+              Ulangi Latihan ({activePool.length} Kata)
             </button>
 
             <Link
               href="/"
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#f4ede2] text-[#6b5f54] font-semibold text-xs sm:text-sm hover:bg-[#eae0d2] active:scale-98 transition-colors"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#f4ede2] text-[#6b5f54] font-semibold text-xs sm:text-sm hover:bg-[#eae0d2] active:scale-98 transition-colors text-center"
             >
               Kembali ke Beranda
             </Link>
@@ -1023,5 +1237,20 @@ export default function PracticePage() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+export default function PracticePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-20 text-center space-y-3">
+          <div className="inline-block w-8 h-8 border-3 border-[#c53d34] border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-xs text-[#7a6d61] font-medium">Memuat Latihan Kosakata...</p>
+        </div>
+      }
+    >
+      <PracticeContent />
+    </Suspense>
   );
 }
