@@ -753,5 +753,85 @@ export const VOCABULARY_LIST: Vocabulary[] = [
       indonesian: "Ayo pergi makan bersama!",
       english: "Let's go eat together!"
     }
+  },
+  {
+    id: 47,
+    kanji: "どこ",
+    kana: "どこ",
+    romaji: "doko",
+    meaning: "Di mana",
+    englishMeaning: "Where",
+    acceptedAnswers: ["di mana", "dimana", "mana", "where"],
+    exampleSentence: {
+      japanese: "トイレはどこですか？",
+      kana: "トイレ は どこ です か？",
+      romaji: "Toire wa doko desu ka?",
+      indonesian: "Toilet ada di mana?",
+      english: "Where is the toilet?"
+    }
+  },
+  {
+    id: 48,
+    kanji: "ここ",
+    kana: "ここ",
+    romaji: "koko",
+    meaning: "Di sini",
+    englishMeaning: "Here",
+    acceptedAnswers: ["di sini", "disini", "sini", "here"],
+    exampleSentence: {
+      japanese: "ここに座ってください。",
+      kana: "ここ に すわって ください。",
+      romaji: "Koko ni suwatte kudasai.",
+      indonesian: "Silakan duduk di sini.",
+      english: "Please sit here."
+    }
+  },
+  {
+    id: 49,
+    kanji: "ずっと",
+    kana: "ずっと",
+    romaji: "zutto",
+    meaning: "Tetap / Selalu",
+    englishMeaning: "Always / Continuously / All the time",
+    acceptedAnswers: ["tetap", "selalu", "terus", "terus-menerus", "always", "continuously", "still"],
+    exampleSentence: {
+      japanese: "私たちはこれからもずっと友達です。",
+      kana: "わたしたち は これから も ずっと ともだち です。",
+      romaji: "Watashitachi wa korekara mo zutto tomodachi desu.",
+      indonesian: "Kita akan tetap berteman seterusnya.",
+      english: "We will always remain friends from now on."
+    }
+  },
+  {
+    id: 50,
+    kanji: "いくら",
+    kana: "いくら",
+    romaji: "ikura",
+    meaning: "Berapa (harga)",
+    englishMeaning: "How much",
+    acceptedAnswers: ["berapa", "berapa harga", "berapa harganya", "how much"],
+    exampleSentence: {
+      japanese: "これは全部でいくらですか？",
+      kana: "これ は ぜんぶ で いくら です か？",
+      romaji: "Kore wa zenbu de ikura desu ka?",
+      indonesian: "Semuanya ini berapa harganya?",
+      english: "How much is this all together?"
+    }
+  },
+  {
+    id: 51,
+    kanji: "持っている",
+    kana: "もっている",
+    romaji: "motte iru",
+    meaning: "Punya / Memiliki",
+    englishMeaning: "To have / To own",
+    acceptedAnswers: ["punya", "memiliki", "mempunyai", "to have", "have", "own"],
+    exampleSentence: {
+      japanese: "スマートフォンを持っていますか？",
+      kana: "スマートフォン を もって います か？",
+      romaji: "Sumātofon o motte imasu ka?",
+      indonesian: "Apakah Anda punya smartphone?",
+      english: "Do you have a smartphone?"
+    }
   }
 ];

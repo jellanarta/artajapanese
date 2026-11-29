@@ -1,6 +1,6 @@
 # KotobaMaster (言葉マスター) - Japanese Vocabulary Trainer
 
-Aplikasi web interaktif untuk belajar dan menguji 46 kosakata esensial bahasa Jepang dengan audio pengucapan asli, sistem 5 pilihan ganda, mode isian ketik, arti bahasa Indonesia & bahasa Inggris, perhitungan Win Rate (WR), dan loop otomatis untuk mengulang soal yang salah.
+Aplikasi web interaktif untuk belajar dan menguji 51 kosakata esensial bahasa Jepang dengan audio pengucapan asli, sistem 5 pilihan ganda, mode isian ketik, arti bahasa Indonesia & bahasa Inggris, perhitungan Win Rate (WR), dan loop otomatis untuk mengulang soal yang salah.
 
 Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-deploy ke **Vercel**.
 
@@ -26,7 +26,7 @@ Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-
 
 ---
 
-## 📚 Daftar 46 Kosakata (Revisi Tulisan, Arti ID & EN)
+## 📚 Daftar 51 Kosakata (Revisi Tulisan, Arti ID & EN)
 
 | No | Romaji | Kanji / Kana | Arti Bahasa Indonesia | English Meaning |
 |---|---|---|---|---|
@@ -76,6 +76,11 @@ Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-
 | 44 | dekiru | できる | Bisa / Mampu | Can / Able to do |
 | 45 | dekinai | できない | Tidak bisa | Cannot / Unable to do |
 | 46 | ikou | 行こう (いこう) | Ayo / Ayo pergi | Let's go / Come on |
+| 47 | doko | どこ | Di mana | Where |
+| 48 | koko | ここ | Di sini | Here |
+| 49 | zutto | ずっと | Tetap / Selalu | Always / Continuously / All the time |
+| 50 | ikura | いくら | Berapa (harga) | How much |
+| 51 | motte iru | 持っている (もっている) | Punya / Memiliki | To have / To own |
 
 ---
 
