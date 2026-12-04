@@ -1,6 +1,6 @@
 # KotobaMaster (言葉マスター) - Japanese Vocabulary Trainer
 
-Aplikasi web interaktif untuk belajar dan menguji 51 kosakata esensial bahasa Jepang dengan audio pengucapan asli, sistem 5 pilihan ganda, mode isian ketik, arti bahasa Indonesia & bahasa Inggris, perhitungan Win Rate (WR), dan loop otomatis untuk mengulang soal yang salah.
+Aplikasi web interaktif untuk belajar dan menguji 56 kosakata esensial bahasa Jepang dengan audio pengucapan asli, sistem 5 pilihan ganda, mode isian ketik, arti bahasa Indonesia & bahasa Inggris, perhitungan Win Rate (WR), dan loop otomatis untuk mengulang soal yang salah.
 
 Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-deploy ke **Vercel**.
 
@@ -26,7 +26,7 @@ Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-
 
 ---
 
-## 📚 Daftar 51 Kosakata (Revisi Tulisan, Arti ID & EN)
+## 📚 Daftar 56 Kosakata (Revisi Tulisan, Arti ID & EN)
 
 | No | Romaji | Kanji / Kana | Arti Bahasa Indonesia | English Meaning |
 |---|---|---|---|---|
@@ -81,6 +81,11 @@ Dibangun dengan **Next.js (App Router)** dan **Tailwind CSS**, siap langsung di-
 | 49 | zutto | ずっと | Tetap / Selalu | Always / Continuously / All the time |
 | 50 | ikura | いくら | Berapa (harga) | How much |
 | 51 | motte iru | 持っている (もっている) | Punya / Memiliki | To have / To own |
+| 52 | naosu | 直す (なおす) | Memperbaiki | To fix / To repair |
+| 53 | kowasu | 壊す (こわす) | Merusak | To break / To damage |
+| 54 | deru | 出る (でる) | Meninggalkan (tempat) / Keluar | To leave / To exit |
+| 55 | suteru | 捨てる (すてる) | Membuang | To throw away / To discard |
+| 56 | kesu | 消す (けす) | Menghapus / Mematikan | To erase / To delete / To turn off |
 
 ---
 

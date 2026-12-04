@@ -833,5 +833,85 @@ export const VOCABULARY_LIST: Vocabulary[] = [
       indonesian: "Apakah Anda punya smartphone?",
       english: "Do you have a smartphone?"
     }
+  },
+  {
+    id: 52,
+    kanji: "直す",
+    kana: "なおす",
+    romaji: "naosu",
+    meaning: "Memperbaiki",
+    englishMeaning: "To fix / To repair",
+    acceptedAnswers: ["memperbaiki", "perbaiki", "membetulkan", "betulkan", "benerin", "servis", "fix", "repair", "mend"],
+    exampleSentence: {
+      japanese: "パソコンを直します。",
+      kana: "パソコン を なおします。",
+      romaji: "Pasokon o naoshimasu.",
+      indonesian: "Saya memperbaiki laptop/komputer.",
+      english: "I will fix the computer."
+    }
+  },
+  {
+    id: 53,
+    kanji: "壊す",
+    kana: "こわす",
+    romaji: "kowasu",
+    meaning: "Merusak",
+    englishMeaning: "To break / To damage",
+    acceptedAnswers: ["merusak", "rusak", "merusakkan", "menghancurkan", "break", "damage", "destroy"],
+    exampleSentence: {
+      japanese: "鍵を壊してしまいました。",
+      kana: "かぎ を こわして しまいました。",
+      romaji: "Kagi o kowashite shimaimashita.",
+      indonesian: "Saya tidak sengaja merusak kuncinya.",
+      english: "I accidentally broke the key."
+    }
+  },
+  {
+    id: 54,
+    kanji: "出る",
+    kana: "でる",
+    romaji: "deru",
+    meaning: "Meninggalkan (tempat) / Keluar",
+    englishMeaning: "To leave / To exit",
+    acceptedAnswers: ["meninggalkan", "meninggalkan tempat", "keluar", "pergi dari", "leave", "exit", "go out"],
+    exampleSentence: {
+      japanese: "朝七時に家を出ます。",
+      kana: "あさ しちじ に いえ を でます。",
+      romaji: "Asa shichiji ni ie o demasu.",
+      indonesian: "Saya meninggalkan rumah jam 7 pagi.",
+      english: "I leave home at 7 in the morning."
+    }
+  },
+  {
+    id: 55,
+    kanji: "捨てる",
+    kana: "すてる",
+    romaji: "suteru",
+    meaning: "Membuang",
+    englishMeaning: "To throw away / To discard",
+    acceptedAnswers: ["membuang", "buang", "membuangnya", "throw away", "discard", "trash"],
+    exampleSentence: {
+      japanese: "ゴミを捨ててください。",
+      kana: "ゴミ を すてて ください。",
+      romaji: "Gomi o sutete kudasai.",
+      indonesian: "Tolong buang sampahnya.",
+      english: "Please throw away the trash."
+    }
+  },
+  {
+    id: 56,
+    kanji: "消す",
+    kana: "けす",
+    romaji: "kesu",
+    meaning: "Menghapus / Mematikan",
+    englishMeaning: "To erase / To delete / To turn off",
+    acceptedAnswers: ["menghapus", "hapus", "mematikan", "matikan", "padamkan", "erase", "delete", "turn off"],
+    exampleSentence: {
+      japanese: "古いファイルを消します。",
+      kana: "ふるい ファイル を けします。",
+      romaji: "Furui fairu o keshimasu.",
+      indonesian: "Saya menghapus file lama.",
+      english: "I will delete the old file."
+    }
   }
 ];
